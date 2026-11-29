@@ -153,7 +153,17 @@ export const DIRECTORY: Record<string, CountryDirectory> = {
     ],
   },
   "Sierra Leone": {
-    universities: [u("University of Sierra Leone", "Freetown", "Public", "https://usl.edu.sl")],
+    // Universities recognised by the Ministry of Technical and Higher Education
+    // (mothe.gov.sl) whose official site was confirmed (2026-11-29).
+    universities: [
+      u("University of Sierra Leone", "Freetown", "Public", "https://usl.edu.sl"),
+      u("Njala University", "Njala", "Public", "https://njala.edu.sl"),
+      u("Eastern Technical University", "Kenema", "Public", "https://etusl.edu.sl"),
+      u("Ernest Bai Koroma University of Science and Technology (EBKUST)", "Makeni", "Public", "https://ebkustsl.edu.sl"),
+      u("University of Management and Technology (UNIMTECH)", "Freetown", "Private", "https://unimtech.edu.sl"),
+      u("University of Makeni (UNIMAK)", "Makeni", "Private", "https://unimak.edu.sl"),
+      u("Limkokwing University of Creative Technology, Sierra Leone", "Freetown", "Private", "https://www.limkokwing.net/sierraleone"),
+    ],
   },
   Liberia: {
     universities: [u("University of Liberia", "Monrovia", "Public", "https://www.ul.edu.lr")],
