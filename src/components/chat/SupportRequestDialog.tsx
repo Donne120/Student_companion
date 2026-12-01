@@ -56,16 +56,26 @@ export function TalkToAPerson({ conversation, emphasize = false }: Props) {
   return (
     <div className="px-4 md:px-8 pb-4">
       <div className="max-w-[44rem] mx-auto">
+        {/* "Talk to the … team" in bold red so it stands out under every answer. */}
         <button
           onClick={() => setOpen(true)}
           className={
             emphasize
-              ? "inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-[#D4AF37] bg-[#FBF7E9] text-[13px] font-medium text-[#1C1B19] hover:bg-[#F5EDD0] transition-colors"
-              : "inline-flex items-center gap-1.5 text-[13px] text-[#6B6862] hover:text-[#1C1B19] underline-offset-4 hover:underline"
+              ? "inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-[#B42318]/40 bg-[#FEF3F2] text-[13px] font-semibold text-[#B42318] hover:bg-[#FDE4E1] transition-colors"
+              : "group inline-flex items-center gap-1.5 text-[13px] text-[#6B6862]"
           }
         >
-          <LifeBuoy className="h-3.5 w-3.5" />
-          {emphasize ? `Talk to the ${contact.team_name} team` : `Still need help? Talk to the ${contact.team_name} team`}
+          <LifeBuoy className="h-3.5 w-3.5 text-[#B42318]" />
+          {emphasize ? (
+            `Talk to the ${contact.team_name} team`
+          ) : (
+            <span>
+              Still need help?{" "}
+              <span className="font-semibold text-[#B42318] underline-offset-4 group-hover:underline">
+                Talk to the {contact.team_name} team
+              </span>
+            </span>
+          )}
         </button>
       </div>
       <SupportRequestDialog open={open} onOpenChange={setOpen} contact={contact} conversation={conversation} />
