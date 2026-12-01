@@ -127,7 +127,9 @@ export const ChatContainer = () => {
         {parent ? null : <RoleQuestion />}
 
         {/* Messages */}
-        <div className="pb-[180px] md:pb-44">
+        {/* Room under the newest answer for the input, the phone menu and its
+            notch, so the last line ("Talk to the … team") is never hidden. */}
+        <div className="pb-[calc(250px+env(safe-area-inset-bottom))] md:pb-44">
           <ChatMessages
             messages={currentConversation?.messages || []}
             isLoading={isLoading}
