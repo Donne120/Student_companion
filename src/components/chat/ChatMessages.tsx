@@ -9,6 +9,7 @@ import { trendingService } from "@/services/trendingService";
 import { useAuth } from "@/contexts/AuthContext";
 import { useParent } from "@/hooks/useParent";
 import { useMyRole } from "@/hooks/useMyRole";
+import { sendFeedback, type FeedbackDetails } from "@/lib/feedback";
 
 interface ChatMessagesProps {
   messages: Message[];
@@ -99,24 +100,39 @@ export const ChatMessages = ({
   const handleFeedback = (
     messageId: string,
     type: "positive" | "negative",
-    details?: string
+    details?: FeedbackDetails
   ) => {
-    const feedback = JSON.parse(localStorage.getItem("FEEDBACK") || "[]");
-    const messageData = messages.find((m) => m.id === messageId);
-    feedback.push({
-      id: crypto.randomUUID(),
-      type,
-      userQuery:
-        messages.find(
-          (m) =>
-            !m.isAi &&
-            messages.indexOf(m) < messages.indexOf(messageData as Message)
-        )?.text || "",
-      message: messageData?.text || "",
-      details,
-      timestamp: new Date().toISOString(),
+    const index = messages.findIndex((m) => m.id === messageId);
+    const messageData = index >= 0 ? messages[index] : undefined;
+    // The question this answer replied to: the person's last message before it.
+    const question =
+      [...messages.slice(0, Math.max(index, 0))].reverse().find((m) => !m.isAi)?.text || "";
+    const answer = messageData?.text || "";
+
+    // Sent to the university (anonymised, insights report) ...
+    void sendFeedback({
+      question,
+      answer,
+      rating: type === "positive" ? "up" : "down",
+      reason: details?.reason,
+      comment: details?.comment,
     });
-    localStorage.setItem("FEEDBACK", JSON.stringify(feedback));
+
+    // ... and kept on this device for Settings > Recent feedback.
+    try {
+      const feedback = JSON.parse(localStorage.getItem("FEEDBACK") || "[]");
+      feedback.push({
+        id: crypto.randomUUID(),
+        type,
+        userQuery: question,
+        message: answer,
+        details: details ? [details.reason, details.comment].filter(Boolean).join(": ") : undefined,
+        timestamp: new Date().toISOString(),
+      });
+      localStorage.setItem("FEEDBACK", JSON.stringify(feedback.slice(-200)));
+    } catch {
+      /* storage unavailable: the university still has it */
+    }
   };
 
   // ── Empty state ───────────────────────────────────────────────────────────

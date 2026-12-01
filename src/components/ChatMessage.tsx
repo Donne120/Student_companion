@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneLight } from "react-syntax-highlighter/dist/cjs/styles/prism";
@@ -14,6 +14,7 @@ import { speak, stopSpeaking, isSpeaking } from "@/utils/speech";
 import { stripSourceMarkers } from "@/lib/citations";
 import { sendQuickReply, splitQuickReplies } from "@/lib/quickReplies";
 import { ThinkingIndicator } from "./chat/ThinkingIndicator";
+import { FEEDBACK_REASONS, type FeedbackDetails, type FeedbackReason } from "@/lib/feedback";
 
 interface ChatMessageProps {
   message: string;
@@ -21,7 +22,8 @@ interface ChatMessageProps {
   attachments?: Array<{ type: "image" | "file"; url: string; name: string }>;
   sources?: MessageSource[];
   onEdit?: (newMessage: string) => void;
-  onFeedback?: (type: "positive" | "negative", details?: string) => void;
+  /** A thumbs-down carries why (when the person says): see FeedbackReasons. */
+  onFeedback?: (type: "positive" | "negative", details?: FeedbackDetails) => void;
   /** The newest answer: only its quick replies are shown as buttons. */
   isLatest?: boolean;
   /** The answer is still being prepared (no words yet): show progress. */
@@ -107,9 +109,49 @@ export const ChatMessage = ({
     }
   };
 
+  // After a thumbs down, ask why (one tap, optional comment) unless the
+  // person turned that off in Settings. The rating is sent once: with the
+  // reason, on "Skip", or when the answer leaves the screen.
+  const [askWhy, setAskWhy] = useState(false);
+  const [reason, setReason] = useState<FeedbackReason | null>(null);
+  const [comment, setComment] = useState("");
+  const pendingDown = useRef(false);
+  const sendRef = useRef(onFeedback);
+  sendRef.current = onFeedback;
+
+  useEffect(() => () => {
+    if (pendingDown.current) sendRef.current?.("negative");
+  }, []);
+
+  // Bring the question into view (on a phone it opens behind the question box).
+  const whyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (askWhy) whyRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [askWhy]);
+
   const handleFeedback = (type: "positive" | "negative") => {
+    if (feedbackGiven) return; // one rating per answer
     setFeedbackGiven(type);
+    let ask = true;
+    try {
+      ask = localStorage.getItem("DETAILED_NEGATIVE_FEEDBACK") !== "false";
+    } catch {
+      /* storage unavailable: ask */
+    }
+    if (type === "negative" && ask) {
+      pendingDown.current = true;
+      setAskWhy(true);
+      return;
+    }
     onFeedback?.(type);
+    toast.success("Thanks for the feedback");
+  };
+
+  const finishWhy = (send: boolean) => {
+    pendingDown.current = false;
+    setAskWhy(false);
+    onFeedback?.("negative", send ? { reason: reason ?? undefined, comment: comment.trim() || undefined } : undefined);
+    toast.success("Thanks, this helps us improve the answers");
   };
 
   return (
@@ -432,6 +474,53 @@ export const ChatMessage = ({
                   </button>
                 </>
               )}
+            </div>
+          )}
+          {isAi && askWhy && (
+            <div
+              ref={whyRef}
+              className="mt-2 rounded-xl border border-[#E5E3DE] bg-[#FAFAF8] p-3 scroll-mb-[200px] md:scroll-mb-[120px]"
+              role="group"
+              aria-label="What went wrong?"
+            >
+              <p className="text-[13px] font-medium text-[#1C1B19] mb-2">What went wrong?</p>
+              <div className="flex flex-wrap gap-1.5">
+                {FEEDBACK_REASONS.map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => setReason(reason === r.id ? null : r.id)}
+                    aria-pressed={reason === r.id}
+                    className={cn(
+                      "px-2.5 py-1.5 rounded-lg border text-[12.5px] transition-colors",
+                      reason === r.id
+                        ? "border-[#1C1B19] bg-[#1C1B19] text-white"
+                        : "border-[#E5E3DE] bg-white text-[#4A4843] hover:border-[#C8C4BA]"
+                    )}
+                  >
+                    {r.label}
+                  </button>
+                ))}
+              </div>
+              <textarea
+                value={comment}
+                onChange={(e) => setComment(e.target.value.slice(0, 500))}
+                rows={2}
+                placeholder="Anything else? (optional)"
+                className="mt-2 w-full resize-none rounded-lg border border-[#E5E3DE] bg-white px-3 py-2 text-[13px] text-[#1C1B19] placeholder:text-[#8C887F] focus:outline-none focus:border-[#C8C4BA]"
+              />
+              <div className="mt-2 flex items-center justify-end gap-2">
+                <button type="button" onClick={() => finishWhy(false)} className="px-3 py-1.5 text-[12.5px] text-[#6B6862] hover:text-[#1C1B19]">
+                  Skip
+                </button>
+                <button
+                  type="button"
+                  onClick={() => finishWhy(true)}
+                  className="px-3 py-1.5 rounded-lg bg-[#1C1B19] text-white text-[12.5px] font-medium hover:bg-black"
+                >
+                  Send
+                </button>
+              </div>
             </div>
           )}
         </div>
