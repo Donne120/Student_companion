@@ -1,4 +1,5 @@
 import { API_URL, authHeader } from "@/config/api";
+import { forgetMyRole } from "@/hooks/useMyRole";
 
 /**
  * Who the signed-in person is (backend audience.py): a current student,
@@ -35,6 +36,7 @@ export async function saveRole(role: Role): Promise<RoleStatus | null> {
       body: JSON.stringify({ role }),
     });
     if (!res.ok) return null;
+    forgetMyRole(); // the chat's welcome and menus read it again
     return (await res.json()) as RoleStatus;
   } catch {
     return null;

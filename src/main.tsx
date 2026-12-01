@@ -13,10 +13,13 @@ createRoot(document.getElementById("root")!).render(<App />);
 // never adds waiting beyond that.
 const splash = document.getElementById("sc-splash");
 if (splash) {
-  // Every page load plays the whole intro: the book's pages flip and fold
-  // into the logo, then "Welcome to Student Companion AI" writes in (done
-  // at about 5.2 s) and stays about 1.6 s so it can be read: 6.8 s in all.
-  const minimum = 6800;
+  // The first page of a visit plays the whole intro: the book's pages flip
+  // and fold into the logo, then "Welcome to Student Companion AI" writes in
+  // (done at about 5.2 s) and stays about 1.6 s so it can be read: 6.8 s in
+  // all. Later pages (index.html sets sc-quick) show only the logo, for at
+  // least 500 ms so a fast load doesn't flash it.
+  const quick = document.documentElement.classList.contains("sc-quick");
+  const minimum = quick ? 500 : 6800;
   const hide = () => {
     if (!splash.isConnected) return;
     splash.classList.add("sc-hide");

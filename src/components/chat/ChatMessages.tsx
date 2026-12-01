@@ -8,6 +8,7 @@ import { AnswerSuggestionForm } from "./AnswerSuggestionForm";
 import { trendingService } from "@/services/trendingService";
 import { useAuth } from "@/contexts/AuthContext";
 import { useParent } from "@/hooks/useParent";
+import { useMyRole } from "@/hooks/useMyRole";
 
 interface ChatMessagesProps {
   messages: Message[];
@@ -47,6 +48,22 @@ const PARENT_SUGGESTIONS = [
   { title: "Wellbeing", prompt: "What support is there for students' wellbeing?" },
 ];
 
+/** For alumni: the services graduates ask about most. */
+const ALUMNI_SUGGESTIONS = [
+  { title: "Recommendations", prompt: "How do I request a recommendation letter?" },
+  { title: "Transcripts", prompt: "How do I get my transcript or degree verification?" },
+  { title: "Network", prompt: "How do I join the alumni network and platform?" },
+  { title: "Opportunities", prompt: "Where can I find jobs and opportunities for alumni?" },
+];
+
+/** For staff and faculty: policies, dates and where to send students. */
+const STAFF_SUGGESTIONS = [
+  { title: "Dates", prompt: "When does the next term start, and when is the assessment board?" },
+  { title: "Referrals", prompt: "Where should I refer a student who needs wellbeing support?" },
+  { title: "Policies", prompt: "What is the policy on late submissions and extensions?" },
+  { title: "Contacts", prompt: "Who handles transcripts and student records?" },
+];
+
 /** Fire the companion:suggest event (populates ChatInput). */
 const firePrompt = (prompt: string) => {
   window.dispatchEvent(new CustomEvent("companion:suggest", { detail: prompt }));
@@ -63,6 +80,7 @@ export const ChatMessages = ({
   const { currentUser } = useAuth();
   const firstName = (currentUser?.displayName || "").trim().split(/\s+/)[0];
   const parent = useParent();
+  const role = useMyRole();
 
   useEffect(() => {
     // "end": keep the newest message just above the input. With a full-screen
@@ -105,11 +123,23 @@ export const ChatMessages = ({
   if (messages.length === 0) {
     // Parents don't see what students are asking.
     const showTrending = !parent && !pageSuggestions && trendingTopics.length > 0;
-    const suggestions = pageSuggestions?.suggestions ?? (parent ? PARENT_SUGGESTIONS : STATIC_SUGGESTIONS);
+    const suggestions =
+      pageSuggestions?.suggestions ??
+      (parent
+        ? PARENT_SUGGESTIONS
+        : role === "alumni"
+        ? ALUMNI_SUGGESTIONS
+        : role === "staff"
+        ? STAFF_SUGGESTIONS
+        : STATIC_SUGGESTIONS);
     const intro =
       pageSuggestions?.intro ??
       (parent
         ? `Ask about ${parent.university}: fees and payments, key dates, visas and travel, accommodation, wellbeing and family events.`
+        : role === "alumni"
+        ? "Ask about alumni services: recommendation letters, transcripts, jobs and opportunities, events and the alumni network."
+        : role === "staff"
+        ? "Ask about policies, key dates, and where to refer students for support."
         : "Ask about courses, deadlines, campus services or opportunities at your university.");
 
     const hour = new Date().getHours();
