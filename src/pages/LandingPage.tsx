@@ -10,7 +10,6 @@ import {
   MessageSquare,
   Sparkles,
   Compass as CompassIcon,
-  X,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { InstallAppBanner } from "@/components/mobile/InstallAppBanner";
@@ -48,13 +47,6 @@ export default function LandingPage() {
   const [waitingForReply, setWaitingForReply] = useState(false);
   // Dismissible so it never becomes an obstacle for a returning student who
   // isn't the audience for it. Per-browser only; no account is involved.
-  const [pathfinderDismissed, setPathfinderDismissed] = useState(() => {
-    try {
-      return localStorage.getItem("sc_pathfinder_dismissed") === "1";
-    } catch {
-      return false;
-    }
-  });
 
   // The connecting arrow is drawn between two real elements, so it's measured
   // from their actual boxes rather than guessed offsets — that keeps it
@@ -276,7 +268,7 @@ export default function LandingPage() {
               alt="Student Companion AI logo"
               className="w-9 h-9 md:w-10 md:h-10 object-contain flex-shrink-0 transition-transform group-hover:scale-105"
             />
-            <span className="font-serif text-base md:text-lg text-[#1A1A1A] tracking-tight truncate">
+            <span className="hidden min-[420px]:inline font-serif text-base md:text-lg text-[#1A1A1A] tracking-tight truncate">
               Student Companion AI
             </span>
           </button>
@@ -603,10 +595,10 @@ export default function LandingPage() {
       <section className="border-b border-[#E8DDB0] bg-[#FBF7E9]/50">
         <div className="max-w-6xl mx-auto px-6 lg:px-10 py-10 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
           {[
-            { value: "24/7", label: "Instant answers" },
-            { value: "100%", label: "From your handbook" },
-            { value: "0", label: "Generic web answers" },
-            { value: "1", label: "Companion, your campus" },
+            { value: "24/7", label: "Answers, day or night" },
+            { value: "Cited", label: "Sources with every answer" },
+            { value: "Free", label: "For your university community" },
+            { value: "One place", label: "Students, alumni and staff" },
           ].map((stat, i) => (
             <div
               key={stat.label}
@@ -757,8 +749,8 @@ export default function LandingPage() {
               Start your journey with the Companion today.
             </h2>
             <p className="mt-6 text-lg text-white/80 leading-relaxed">
-              Free for every student. Sign up with your university email and
-              start asking questions in under a minute.
+              Free for students, alumni and staff. Sign up with your
+              university email and start asking in under a minute.
             </p>
             <div className="mt-10 flex flex-col sm:flex-row gap-3">
               <Button
@@ -783,42 +775,10 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      {/* Pathfinder entry — free, public, for school leavers who have no
-          account and never will. Fixed so it's reachable from anywhere on
-          the page, which is the point: they arrive from a school or a
-          ministry link, not from our signup funnel. */}
+      {/* Install prompt. Pathfinder (free, no account) is reached from the
+          header and the hero, so no floating card covers the page. */}
       <div className="fixed z-40 bottom-3 inset-x-3 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:max-w-[340px] flex flex-col gap-2 safe-bottom">
       <InstallAppBanner />
-      {!pathfinderDismissed && (
-          <div className="relative hidden sm:flex items-center gap-3 bg-white border border-[#E8DDB0] border-l-4 border-l-[#D4AF37] rounded-2xl shadow-[0_12px_34px_rgba(26,26,26,0.14)] pl-4 pr-9 py-3.5">
-            <button
-              onClick={() => {
-                setPathfinderDismissed(true);
-                try {
-                  localStorage.setItem("sc_pathfinder_dismissed", "1");
-                } catch {
-                  /* private mode — dismissing for this view is enough */
-                }
-              }}
-              aria-label="Dismiss"
-              className="absolute top-2 right-2 p-1 rounded-full text-[#1A1A1A]/40 hover:text-[#1A1A1A] hover:bg-[#FBF7E9]"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-            <span className="w-9 h-9 flex-none rounded-[9px] bg-[#FBF7E9] border border-[#E8DDB0] grid place-items-center">
-              <CompassIcon className="h-4 w-4 text-[#B8941F]" />
-            </span>
-            <button onClick={() => navigate("/pathfinder")} className="text-left">
-              <span className="block text-[10px] uppercase tracking-[0.07em] text-[#B8941F] font-bold">
-                Free · No account
-              </span>
-              <span className="block text-[13.5px] font-semibold">Finishing high school?</span>
-              <span className="block text-xs text-[#6B6355]">
-                Find the course and university that fit you.
-              </span>
-            </button>
-          </div>
-      )}
       </div>
 
       <footer className="bg-[#1A1A1A] text-white">
@@ -834,8 +794,8 @@ export default function LandingPage() {
                 <span className="font-serif text-lg">Student Companion AI</span>
               </div>
               <p className="text-sm text-white/60 leading-relaxed max-w-xs">
-                An AI companion trained on your own university's handbook,
-                built to give every student a straight answer, day or night.
+                An AI companion built on your own university's knowledge,
+                giving students, alumni and staff a straight answer, day or night.
               </p>
             </div>
 
@@ -892,7 +852,7 @@ export default function LandingPage() {
 
           <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-3">
             <p className="text-xs text-white/40">
-              © {new Date().getFullYear()} Student Companion AI. Built for students.
+              © {new Date().getFullYear()} Student Companion AI. Built for university communities.
             </p>
             <p className="text-xs text-white/40">
               Made for universities, one campus at a time.

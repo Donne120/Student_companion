@@ -166,7 +166,7 @@ export default function Signup() {
               Create your account
             </h1>
             <p className="text-[#1A1A1A]/70 mb-10">
-              Free for every student. Takes less than a minute.
+              Free for students, alumni and staff. Takes less than a minute.
             </p>
 
             {awaitingCode ? (
@@ -265,7 +265,7 @@ export default function Signup() {
                 <Input
                   id="name"
                   type="text"
-                  placeholder="As it appears on your student ID"
+                  placeholder="Your full name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
@@ -400,21 +400,21 @@ export default function Signup() {
       </div>
 
       {/* Image side */}
-      <div className="hidden lg:block relative bg-[#FBF7E9] order-1 lg:order-2">
+      <div className="hidden lg:block relative bg-[#FBF7E9] order-1 lg:order-2 lg:sticky lg:top-0 lg:h-screen">
         <img src={SIDE_IMAGE} alt="" className="absolute inset-0 w-full h-full object-cover object-[center_20%]" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#111]/90 via-[#111]/45 to-transparent" />
         <div className="absolute top-0 left-0 h-1 w-full bg-[#D4AF37]" />
         <div className="relative z-10 h-full flex flex-col justify-end p-14 text-white">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur border border-white/20 text-xs font-medium mb-6 w-fit">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Verified students only
+            University accounts only
           </div>
           <h2 className="font-serif text-4xl leading-tight max-w-md">
-            Join students already exploring with the Companion.
+            One place for answers from your university.
           </h2>
           <p className="mt-6 text-sm opacity-80 max-w-md">
-            Built on your university's own knowledge — your answers come
-            from policies, handbooks, and resources made for you.
+            For students, alumni, staff and families. Answers come from your
+            university's own policies, handbooks and offices.
           </p>
         </div>
       </div>

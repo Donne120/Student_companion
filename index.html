@@ -95,6 +95,7 @@
       .sc-end .sc-welcome i { font-style: normal; display: inline-block; white-space: pre; opacity: 0; transform: translateY(8px); filter: blur(4px);
         animation: sc-letter .5s ease forwards; animation-delay: calc(3.75s + var(--n) * .03s); }
       .sc-end .sc-welcome .g { color: #D4AF37; }
+      .sc-end .sc-welcome .w { white-space: nowrap; }
       @keyframes sc-book-in { from { opacity: 0; transform: rotateX(22deg) scale(.92) } to { opacity: 1; transform: none } }
       @keyframes sc-book-out { to { opacity: 0; transform: scale(.14); filter: blur(2px) } }
       @keyframes sc-turn {
@@ -106,7 +107,11 @@
       @keyframes sc-mark-in { from { opacity: 0; transform: scale(.35) rotate(-8deg) } to { opacity: 1; transform: none } }
       @keyframes sc-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
       @keyframes sc-letter { to { opacity: 1; transform: none; filter: none } }
-      /* "Reduce motion": skip straight to the logo and welcome. */
+      /* After the first page of a visit (sc-quick, set below), and for
+         "reduce motion": no book, just the logo while the app loads. */
+      html.sc-quick .sc-book, html.sc-quick .sc-welcome { display: none; }
+      html.sc-quick #sc-splash *, html.sc-quick #sc-splash *::before { animation: none !important; }
+      html.sc-quick .sc-end img { opacity: 1; transform: none; }
       @media (prefers-reduced-motion: reduce) {
         .sc-book { display: none; }
         #sc-splash *, #sc-splash *::before { animation: none !important; }
@@ -115,6 +120,14 @@
     </style>
   </head>
   <body>
+    <script>
+      // The full intro plays once per visit (browser tab session); every
+      // other page load shows only the logo, for as long as loading takes.
+      try {
+        if (sessionStorage.getItem("sc_intro_seen")) document.documentElement.classList.add("sc-quick");
+        else sessionStorage.setItem("sc_intro_seen", "1");
+      } catch (e) { /* storage blocked: play the intro */ }
+    </script>
     <div id="sc-splash" role="status" aria-label="Loading Student Companion AI">
       <div class="sc-stage">
         <div class="sc-book" aria-hidden="true">
@@ -129,7 +142,7 @@
       </div>
       <div class="sc-end">
         <img src="/splash-mark.png" alt="" />
-        <p class="sc-welcome" aria-hidden="true"><i style="--n:0">W</i><i style="--n:1">e</i><i style="--n:2">l</i><i style="--n:3">c</i><i style="--n:4">o</i><i style="--n:5">m</i><i style="--n:6">e</i><i style="--n:7"> </i><i style="--n:8">t</i><i style="--n:9">o</i><i style="--n:10"> </i><i style="--n:11">S</i><i style="--n:12">t</i><i style="--n:13">u</i><i style="--n:14">d</i><i style="--n:15">e</i><i style="--n:16">n</i><i style="--n:17">t</i><i style="--n:18"> </i><i style="--n:19">C</i><i style="--n:20">o</i><i style="--n:21">m</i><i style="--n:22">p</i><i style="--n:23">a</i><i style="--n:24">n</i><i style="--n:25">i</i><i style="--n:26">o</i><i style="--n:27">n</i><i style="--n:28"> </i><i class="g" style="--n:29">A</i><i class="g" style="--n:30">I</i></p>
+        <p class="sc-welcome" aria-hidden="true"><span class="w"><i style="--n:0">W</i><i style="--n:1">e</i><i style="--n:2">l</i><i style="--n:3">c</i><i style="--n:4">o</i><i style="--n:5">m</i><i style="--n:6">e</i></span><i style="--n:7"> </i><span class="w"><i style="--n:8">t</i><i style="--n:9">o</i></span><i style="--n:10"> </i><span class="w"><i style="--n:11">S</i><i style="--n:12">t</i><i style="--n:13">u</i><i style="--n:14">d</i><i style="--n:15">e</i><i style="--n:16">n</i><i style="--n:17">t</i></span><i style="--n:18"> </i><span class="w"><i style="--n:19">C</i><i style="--n:20">o</i><i style="--n:21">m</i><i style="--n:22">p</i><i style="--n:23">a</i><i style="--n:24">n</i><i style="--n:25">i</i><i style="--n:26">o</i><i style="--n:27">n</i><i style="--n:28">&nbsp;</i><i class="g" style="--n:29">A</i><i class="g" style="--n:30">I</i></span></p>
       </div>
     </div>
     <div id="root"></div>

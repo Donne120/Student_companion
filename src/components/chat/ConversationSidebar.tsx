@@ -16,6 +16,7 @@ import { useState } from "react";
 import { useBranding } from "@/hooks/useBranding";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useParent } from "@/hooks/useParent";
+import { useMyRole } from "@/hooks/useMyRole";
 import { ViewAsBar } from "./ViewAsBar";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 
@@ -47,6 +48,7 @@ export const ConversationSidebar = ({
   const branding = useBranding();
   // Parents: housing and travel links are useful, the student careers site isn't.
   const parent = useParent();
+  const role = useMyRole();
   const services = parent ? SERVICES.filter((s) => s.label !== "Careers") : SERVICES;
   const darkBand = !!branding?.logo_url && branding.logo_background === "dark" && !isCollapsed;
 
@@ -177,7 +179,7 @@ export const ConversationSidebar = ({
       {/* Services from the Student Companion team */}
       <div className="px-2 pb-2">
         {!isCollapsed && (
-          <div className="px-3 pt-2 pb-1.5 text-xs text-[#8C887F]">{parent ? "Useful services" : "Student services"}</div>
+          <div className="px-3 pt-2 pb-1.5 text-xs text-[#8C887F]">{parent ? "Useful services" : role === "student" ? "Student services" : "Services"}</div>
         )}
         {services.map(({ label, hint, url, Icon }) => (
           <a
