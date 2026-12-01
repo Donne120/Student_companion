@@ -12,6 +12,10 @@
  * check matches). The reminder is claimed before sending, so a repeat or
  * forged call sends nothing.
  *
+ * Opens and clicks: the state gives a click link for the email's button and
+ * a 1x1 open image, both on the backend's address (they are checked like the
+ * state link); the dashboard shows how many opened, clicked and came back.
+ *
  * Env: RESEND_API_KEY and LEAD_FROM_EMAIL (shared with Pathfinder);
  * REMINDER_FROM_EMAIL to send from another address; REMINDER_LINK_BASE
  * (optional, defaults to the backend's /api/reminders/).
@@ -35,6 +39,8 @@ interface State {
   first_name?: string;
   university?: { name?: string; short_name?: string | null };
   chat_url?: string;
+  click_url?: string;
+  open_pixel?: string;
   stop?: string;
   email_check?: string;
 }
@@ -58,7 +64,10 @@ export function reminderEmail(state: State) {
   const uni = state.university?.short_name || state.university?.name || "Your university";
   const hello = state.first_name ? `Hi ${state.first_name},` : "Hello,";
   const stop = linkOk(state.stop, "stop/") ? state.stop : null;
-  const chat = CHAT;
+  // The button goes through the backend's click link (it counts the click,
+  // then opens the chat); without one, straight to the chat.
+  const chat = linkOk(state.click_url, "c/") ? state.click_url : CHAT;
+  const pixel = linkOk(state.open_pixel, "o/") ? state.open_pixel : null;
   const paragraphs = message.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   const html = layout({
     preheader: message.replace(/\s+/g, " ").slice(0, 110),
@@ -67,7 +76,9 @@ export function reminderEmail(state: State) {
       paragraph(esc(hello)) +
       paragraphs.map((p) => paragraph(esc(p).replace(/\n/g, "<br>"))).join("") +
       button(chat, "Open Student Companion") +
-      paragraph(`Sent by ${esc(uni)} through Student Companion AI.`, "margin-top:18px;color:#6B6355;font-size:13px"),
+      paragraph(`Sent by ${esc(uni)} through Student Companion AI.`, "margin-top:18px;color:#6B6355;font-size:13px") +
+      // Counts the open (approximate: some mail apps block images).
+      (pixel ? `<img src="${esc(pixel)}" width="1" height="1" alt="" style="display:block;border:0;width:1px;height:1px">` : ""),
     footerNote:
       `You're getting this because you use Student Companion AI with ${esc(uni)}. ` +
       (stop ? `<a href="${esc(stop)}" style="color:#6B6355">Stop these reminders</a>.` : ""),
