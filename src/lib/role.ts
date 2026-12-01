@@ -2,9 +2,11 @@ import { API_URL, authHeader } from "@/config/api";
 
 /**
  * Who the signed-in person is (backend audience.py): a current student,
- * an alumnus or staff. Asked once, only when their university gives
- * everyone the same email domain, so the assistant can answer for the
- * right person (alumni routes for alumni, "on a student's behalf" for staff).
+ * an alumnus or staff. Chosen at sign-up, or asked once after sign-in when
+ * their email doesn't say, so the assistant can answer for the right person
+ * (alumni routes for alumni, "on a student's behalf" for staff). The backend
+ * decides what each email may choose (a student address can say alumni,
+ * never staff).
  */
 export type Role = "student" | "alumni" | "staff";
 export type RoleStatus = { role: string; can_choose: boolean; needs_choice: boolean; choices: Role[] };
@@ -34,6 +36,32 @@ export async function saveRole(role: Role): Promise<RoleStatus | null> {
     });
     if (!res.ok) return null;
     return (await res.json()) as RoleStatus;
+  } catch {
+    return null;
+  }
+}
+
+/** The choice made on the sign-up page, kept until the first sign-in
+ * saves it (the account doesn't exist yet when it is made). */
+const PENDING = "sc_signup_role";
+const PENDING_DAYS = 7;
+
+export function rememberSignupRole(role: Role): void {
+  try {
+    localStorage.setItem(PENDING, JSON.stringify({ role, at: Date.now() }));
+  } catch {
+    /* storage unavailable: they'll be asked after sign-in instead */
+  }
+}
+
+export function takeSignupRole(): Role | null {
+  try {
+    const raw = localStorage.getItem(PENDING);
+    localStorage.removeItem(PENDING);
+    if (!raw) return null;
+    const { role, at } = JSON.parse(raw) as { role: Role; at: number };
+    if (Date.now() - at > PENDING_DAYS * 86400000) return null;
+    return ROLE_OPTIONS.some((o) => o.id === role) ? role : null;
   } catch {
     return null;
   }

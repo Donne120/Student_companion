@@ -4,9 +4,9 @@ import { toast } from "sonner";
 import { fetchRole, saveRole, ROLE_OPTIONS, type Role, type RoleStatus } from "@/lib/role";
 
 /**
- * "I am a…" in Settings, for people whose university email doesn't say
- * whether they are a student, alumni or staff (GET /api/me/role).
- * Hidden for everyone else: their email already says who they are.
+ * "I am a…" in Settings, with the choices the person's email allows
+ * (GET /api/me/role: everything when the email doesn't say; student or
+ * alumni on a student address). Hidden when the email already says.
  */
 export function RoleSettings() {
   const [status, setStatus] = useState<RoleStatus | null | undefined>(undefined);
@@ -36,7 +36,7 @@ export function RoleSettings() {
 
   return (
     <div role="radiogroup" aria-label="I am a" className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-      {ROLE_OPTIONS.map((o) => {
+      {ROLE_OPTIONS.filter((o) => status.choices.includes(o.id)).map((o) => {
         const selected = status.role === o.id;
         return (
           <button
