@@ -6,9 +6,32 @@ import { afterAuthPath, IN_FRAME } from "@/lib/afterAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Loader, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Briefcase, Eye, EyeOff, GraduationCap, Loader, ShieldCheck, Users } from "lucide-react";
+import { rememberSignupRole, type Role } from "@/lib/role";
 
 const SIDE_IMAGE = "/signup-hero.jpg";
+
+type Who = Role | "parent";
+
+/** "I am a…" on the sign-up page: answers fit the person from the first
+ * question. Students, alumni and staff sign up here (the choice is saved
+ * after the first sign-in; the backend keeps what their email shows).
+ * Parents and guardians join with their university's parent code instead. */
+const WHO: { id: Who; name: string; icon: typeof BookOpen }[] = [
+  { id: "student", name: "Current student", icon: BookOpen },
+  { id: "alumni", name: "Alumni", icon: GraduationCap },
+  { id: "staff", name: "Staff or faculty", icon: Briefcase },
+  { id: "parent", name: "Parent or guardian", icon: Users },
+];
+
+/** What an email already says (ALU's addresses), to preselect it. */
+function whoFromEmail(email: string): Role | null {
+  const d = email.trim().toLowerCase().split("@")[1] || "";
+  if (d === "alumni.alustudent.com") return "alumni";
+  if (d === "alueducation.com" || d.endsWith(".alueducation.com")) return "staff";
+  if (d === "alustudent.com") return "student";
+  return null;
+}
 
 export default function Signup() {
   const [email, setEmail] = useState("");
@@ -19,6 +42,8 @@ export default function Signup() {
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [awaitingCode, setAwaitingCode] = useState(false);
+  const [who, setWho] = useState<Who | null>(null);
+  const [whoTouched, setWhoTouched] = useState(false);
   const { signup, signupWithGoogle, confirmSignup, resendSignupCode } = useAuth();
   const navigate = useNavigate();
 
@@ -31,6 +56,24 @@ export default function Signup() {
     if (/[^A-Za-z0-9]/.test(password)) strength += 1;
     setPasswordStrength(strength);
   }, [password]);
+
+  // Preselect from an address that says (until the person picks themselves).
+  useEffect(() => {
+    if (whoTouched) return;
+    const fromEmail = whoFromEmail(email);
+    if (fromEmail) setWho(fromEmail);
+  }, [email, whoTouched]);
+
+  const pick = (id: Who) => {
+    setWho(id);
+    setWhoTouched(true);
+  };
+
+  const needWho = () => {
+    if (who) return false;
+    toast.error("Tell us who you are first", { description: "Choose student, alumni or staff above." });
+    return true;
+  };
 
   const strengthLabel =
     passwordStrength === 0
@@ -45,6 +88,8 @@ export default function Signup() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (needWho()) return;
+    if (who && who !== "parent") rememberSignupRole(who);
     // AuthContext.signup() checks the email domain against the backend's
     // organizations table before creating any account — no client-side
     // domain list to keep in sync with what universities are onboarded.
@@ -69,6 +114,8 @@ export default function Signup() {
   };
 
   const handleGoogleSignup = async () => {
+    if (needWho()) return;
+    if (who && who !== "parent") rememberSignupRole(who);
     setIsGoogleLoading(true);
     try {
       await signupWithGoogle();
@@ -148,6 +195,50 @@ export default function Signup() {
 
             ) : (
 
+            <div className="space-y-5">
+            <div role="radiogroup" aria-label="I am a">
+              <p className="block text-sm font-medium text-[#1A1A1A] mb-2">I am a…</p>
+              <div className="grid grid-cols-2 gap-2">
+                {WHO.map((o) => {
+                  const Icon = o.icon;
+                  const selected = who === o.id;
+                  return (
+                    <button
+                      key={o.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => pick(o.id)}
+                      className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-sm transition-colors ${
+                        selected
+                          ? "border-[#D4AF37] bg-[#FBF7E9] text-[#1A1A1A] font-medium"
+                          : "border-[#E8DDB0] bg-white text-[#1A1A1A]/80 hover:bg-[#FBF7E9]"
+                      }`}
+                    >
+                      <Icon className={`h-4 w-4 flex-shrink-0 ${selected ? "text-[#A8832F]" : "text-[#1A1A1A]/50"}`} />
+                      {o.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {who === "parent" ? (
+              <div className="rounded-xl border border-[#E8DDB0] bg-[#FBF7E9] p-5">
+                <p className="font-medium text-[#1A1A1A]">Parents and guardians join with a parent code</p>
+                <p className="mt-2 text-sm text-[#1A1A1A]/70">
+                  Your child's university shares a parent code (for example ALU-7KX2-9QPM). Open the link it sent you, or
+                  enter the code on the parents' page, and sign in with your personal Google account. You'll get answers
+                  about the university for families, never anyone's personal records.
+                </p>
+                <Button asChild className="mt-4 h-11 bg-[#1A1A1A] hover:bg-black text-white">
+                  <Link to="/parents">
+                    Go to the parents' page
+                    <ArrowRight className="h-4 w-4 ml-2" />
+                  </Link>
+                </Button>
+              </div>
+            ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-[#1A1A1A] mb-2">
@@ -293,6 +384,8 @@ export default function Signup() {
                 )}
               </Button>
             </form>
+            )}
+            </div>
 
             )}
 

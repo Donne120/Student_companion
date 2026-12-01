@@ -3,16 +3,18 @@ import { GraduationCap, BookOpen, Briefcase } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/contexts/AuthContext";
 import { viewAsOrgId } from "@/lib/viewAs";
-import { fetchRole, saveRole, ROLE_OPTIONS, type Role } from "@/lib/role";
+import { fetchRole, saveRole, takeSignupRole, ROLE_OPTIONS, type Role } from "@/lib/role";
 
 const ICONS: Record<Role, typeof BookOpen> = { student: BookOpen, alumni: GraduationCap, staff: Briefcase };
 const ASKED = "sc_role_asked:";
 
 /**
  * A one-time question after sign-in: "I am a current student / alumni /
- * staff". Shown only when the person's university email doesn't already
- * say (the backend decides: GET /api/me/role needs_choice), never to
- * parents, and never while a platform admin is viewing as a university.
+ * staff". The answer given on the sign-up page is saved here first, without
+ * asking again. Otherwise shown only when the person's university email
+ * doesn't already say (the backend decides: GET /api/me/role needs_choice),
+ * never to parents, and never while a platform admin is viewing as a
+ * university.
  * "Not now" hides it for this browser session; Settings can change it.
  */
 export const RoleQuestion = () => {
@@ -29,8 +31,15 @@ export const RoleQuestion = () => {
       /* storage unavailable: ask anyway */
     }
     let cancelled = false;
-    fetchRole().then((s) => {
-      if (!cancelled && s?.needs_choice) setOpen(true);
+    const fromSignup = takeSignupRole();
+    fetchRole().then(async (s) => {
+      if (cancelled || !s) return;
+      if (fromSignup && s.choices.includes(fromSignup)) {
+        // Chosen at sign-up: save it, don't ask again.
+        if (s.role !== fromSignup && (await saveRole(fromSignup))) return;
+        if (s.role === fromSignup) return;
+      }
+      if (s.needs_choice) setOpen(true);
     });
     return () => {
       cancelled = true;
