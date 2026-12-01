@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Lightbulb, X, Send, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { suggestionService } from "@/services/suggestionService";
+import { sendSuggestion } from "@/lib/feedback";
 import { toast } from "sonner";
 
 interface AnswerSuggestionFormProps {
@@ -47,7 +48,10 @@ export const AnswerSuggestionForm = ({ questionText }: AnswerSuggestionFormProps
     }
     setSubmitting(true);
     try {
-      await suggestionService.submitSuggestion(currentUser.uid, questionText, answer);
+      // To the university's insights report; the old store is kept as a
+      // fallback if the university can't be reached.
+      const sent = await sendSuggestion(questionText, answer);
+      if (!sent) await suggestionService.submitSuggestion(currentUser.uid, questionText, answer);
       setSubmitted(true);
       toast.success("Suggestion submitted for review");
     } catch (err) {
