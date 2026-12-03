@@ -68,7 +68,7 @@ export function passEmail(state: PassState) {
       title: subject,
       body:
         paragraph("Thank you! We've received your Mobile Money payment details for a CV pass.") +
-        detailCard([["Amount", amount], ["Transaction ID", reference], ["Pass", `${days} days of PDF and Word downloads`]]) +
+        detailCard([["Amount", amount], ["Transaction ID", reference], ["Pass", `${days} days of PDF downloads`]]) +
         paragraph("We check payments by hand for now, usually within a few hours. We'll email you as soon as your downloads are switched on. Your CV stays saved in the Resume Builder meanwhile.", "margin-top:16px") +
         button(builder, "Open the Resume Builder") +
         help,
@@ -77,7 +77,7 @@ export function passEmail(state: PassState) {
     const text = [
       subject, "",
       "Thank you! We've received your Mobile Money payment details for a CV pass.",
-      `Amount: ${amount}`, `Transaction ID: ${reference}`, `Pass: ${days} days of PDF and Word downloads`, "",
+      `Amount: ${amount}`, `Transaction ID: ${reference}`, `Pass: ${days} days of PDF downloads`, "",
       "We check payments by hand for now, usually within a few hours. We'll email you as soon as your downloads are switched on.", "",
       `Resume Builder: ${builder}`, "", textFooter(foot),
     ].join("\n");
@@ -88,10 +88,10 @@ export function passEmail(state: PassState) {
     const until = day(state.paid_until);
     const subject = "Your CV pass is active: download your CV";
     const html = layout({
-      preheader: `Payment confirmed. Download your CV as PDF or Word${until ? ` until ${until}` : ""}.`,
+      preheader: `Payment confirmed. Download your CV as a PDF${until ? ` until ${until}` : ""}.`,
       title: "Your CV pass is active",
       body:
-        paragraph(`Your payment is confirmed. You can now download your CV as <strong>PDF</strong> and <strong>Word</strong> as often as you like${until ? ` until <strong>${esc(until)}</strong>` : ""}.`) +
+        paragraph(`Your payment is confirmed. You can now download your CV as a <strong>PDF</strong> as often as you like${until ? ` until <strong>${esc(until)}</strong>` : ""}.`) +
         button(download, "Download your CV") +
         callout("Open the link on the phone or computer where you built your CV: it's saved in that browser. You can also go to the Resume Builder any time, open <strong>Preview</strong> and press <strong>Download</strong>.") +
         detailCard([["Amount", amount], ["Transaction ID", reference], ["Pass valid until", until]]) +
@@ -100,7 +100,7 @@ export function passEmail(state: PassState) {
     });
     const text = [
       "Your CV pass is active", "",
-      `Your payment is confirmed. You can now download your CV as PDF and Word as often as you like${until ? ` until ${until}` : ""}.`, "",
+      `Your payment is confirmed. You can now download your CV as a PDF as often as you like${until ? ` until ${until}` : ""}.`, "",
       `Download your CV: ${download}`,
       "Open the link on the phone or computer where you built your CV: it's saved in that browser.", "",
       `Amount: ${amount}`, `Transaction ID: ${reference}`, "", textFooter(foot),
