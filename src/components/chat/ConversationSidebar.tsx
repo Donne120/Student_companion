@@ -3,6 +3,7 @@ import { Conversation } from "@/types/chat";
 import {
   ChevronLeft,
   Briefcase,
+  FileText,
   Bus,
   Home,
   MessageSquarePlus,
@@ -22,6 +23,7 @@ import { SignOutButton } from "@/components/auth/SignOutButton";
 
 const SERVICES = [
   { label: "Careers", hint: "opportunities & courses", url: "https://career.studentcompanionai.rw", Icon: Briefcase },
+  { label: "Resume builder", hint: "write your CV", url: "https://career.studentcompanionai.rw/resume", Icon: FileText },
   { label: "KigaliHouz", hint: "housing", url: "https://www.kigalihouz.com", Icon: Home },
   { label: "Itike", hint: "travel", url: "https://play.google.com/store/apps/details?id=rw.itike.app", Icon: Bus },
 ];
@@ -46,10 +48,10 @@ export const ConversationSidebar = ({
   const [isCollapsed, setIsCollapsed] = useState(false);
   // The university's logo and colours, when its plan includes branding.
   const branding = useBranding();
-  // Parents: housing and travel links are useful, the student careers site isn't.
+  // Parents: housing and travel links are useful, the student careers site and resume builder aren't.
   const parent = useParent();
   const role = useMyRole();
-  const services = parent ? SERVICES.filter((s) => s.label !== "Careers") : SERVICES;
+  const services = parent ? SERVICES.filter((s) => s.label !== "Careers" && s.label !== "Resume builder") : SERVICES;
   const darkBand = !!branding?.logo_url && branding.logo_background === "dark" && !isCollapsed;
 
   const getConversationTitle = (conversation: Conversation) => {
