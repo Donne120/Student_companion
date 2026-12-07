@@ -5,7 +5,8 @@ import { Loader, ShieldCheck, Users } from "lucide-react";
 import { auth, googleProvider } from "@/lib/firebase";
 import { API_URL } from "@/config/api";
 import { useAuth } from "@/contexts/AuthContext";
-import { resetParent } from "@/hooks/useParent";
+import { resetParent, useParent } from "@/hooks/useParent";
+import { WhatsAppConnect } from "@/components/whatsapp/WhatsAppConnect";
 import { resetBranding } from "@/hooks/useBranding";
 
 /**
@@ -52,6 +53,8 @@ const Parents = () => {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { currentUser } = useAuth();
+  // A parent who has already joined: they can connect WhatsApp here.
+  const parent = useParent();
   const [code, setCode] = useState((params.get("code") || "").toUpperCase());
   const [check, setCheck] = useState<Check | null>(null);
   const [busy, setBusy] = useState(false);
@@ -130,6 +133,15 @@ const Parents = () => {
             accommodation, wellbeing and family events.
           </p>
         </div>
+
+        {currentUser && parent ? (
+          <section aria-labelledby="parent-whatsapp" className="space-y-3">
+            <h2 id="parent-whatsapp" className="text-sm font-semibold text-[#1A1A1A] dark:text-[#F3EFE6]">
+              Connect WhatsApp
+            </h2>
+            <WhatsAppConnect returnTo="/parents" />
+          </section>
+        ) : null}
 
         <div className="space-y-2">
           <label htmlFor="parent-code" className="text-sm font-medium text-[#1A1A1A] dark:text-[#F3EFE6]">

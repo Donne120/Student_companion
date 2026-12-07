@@ -4,7 +4,7 @@ import { TwoStepCodeForm } from "@/components/auth/TwoStepCodeForm";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { SUSPENDED_MESSAGE } from "@/lib/accountSuspended";
 import { useAuth } from "@/contexts/AuthContext";
-import { afterAuthPath, IN_FRAME } from "@/lib/afterAuth";
+import { afterAuthPath, IN_FRAME, safeNextPath } from "@/lib/afterAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -24,6 +24,9 @@ export default function Login() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const suspended = params.get("suspended") === "1";
+  // ?next=/whatsapp: back to that page after signing in (paths on this site only).
+  const next = safeNextPath(params.get("next"));
+  const destination = () => next ?? afterAuthPath();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,7 +34,7 @@ export default function Login() {
     try {
       await login(email, password);
       toast.success("Welcome back");
-      navigate(afterAuthPath());
+      navigate(destination());
     } catch (error) {
       if ((error as { code?: string })?.code === "auth/two-step-required") {
         setAwaitingTwoStep(true);
@@ -55,7 +58,10 @@ export default function Login() {
       toast.success("Welcome back");
       setTimeout(() => {
         const redirectPath = localStorage.getItem("redirectAfterAuth");
-        if (redirectPath) {
+        if (next) {
+          if (redirectPath) localStorage.removeItem("redirectAfterAuth");
+          navigate(next, { replace: true });
+        } else if (redirectPath) {
           localStorage.removeItem("redirectAfterAuth");
           navigate(redirectPath);
         } else {
@@ -113,7 +119,7 @@ export default function Login() {
                 onSubmit={async (code) => {
                   await completeTwoStepSignIn(code);
                   toast.success("Welcome back");
-                  navigate(afterAuthPath());
+                  navigate(destination());
                 }}
                 onBack={() => {
                   setAwaitingTwoStep(false);
@@ -134,7 +140,7 @@ export default function Login() {
 
                   toast.success("Welcome back");
 
-                  navigate(afterAuthPath());
+                  navigate(destination());
 
                 }}
 

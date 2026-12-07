@@ -6,6 +6,7 @@ import {
   FileText,
   Bus,
   Home,
+  MessageCircle,
   MessageSquarePlus,
   Settings,
   User,
@@ -206,6 +207,15 @@ export const ConversationSidebar = ({
 
       {/* Footer: user + settings */}
       <div className="border-t border-[#EDEBE6] p-2">
+        <button
+          onClick={() => navigate("/whatsapp")}
+          className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[#1C1B19]/70 hover:bg-[#F4F3F0] hover:text-[#1C1B19] text-sm transition-colors ${
+            isCollapsed ? "justify-center" : ""
+          }`}
+        >
+          <MessageCircle className="h-4 w-4 flex-shrink-0" />
+          {!isCollapsed && <span>WhatsApp</span>}
+        </button>
         <button
           onClick={() => navigate("/settings")}
           className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[#1C1B19]/70 hover:bg-[#F4F3F0] hover:text-[#1C1B19] text-sm transition-colors ${
