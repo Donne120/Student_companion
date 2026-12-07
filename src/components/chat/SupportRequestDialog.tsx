@@ -43,13 +43,19 @@ export function TalkToAPerson({ conversation, emphasize = false }: Props) {
   const [contact, setContact] = useState<SupportContact | null>(null);
   const [open, setOpen] = useState(false);
 
+  // The student's latest question, so the button names the team that
+  // handles it (e.g. Finance for a fees question).
+  const lastQuestion = [...conversation].reverse().find((m) => !m.isAi)?.text ?? "";
+
   useEffect(() => {
-    let alive = true;
-    getSupportContact().then((c) => alive && setContact(c));
+    let cancelled = false;
+    getSupportContact(lastQuestion).then((c) => {
+      if (!cancelled) setContact(c);
+    });
     return () => {
-      alive = false;
+      cancelled = true;
     };
-  }, []);
+  }, [lastQuestion]);
 
   if (!contact?.enabled) return null;
 
