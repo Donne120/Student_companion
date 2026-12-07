@@ -209,11 +209,12 @@ export const ConversationSidebar = ({
       <div className="border-t border-[#EDEBE6] p-2">
         <button
           onClick={() => navigate("/whatsapp")}
-          className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[#1C1B19]/70 hover:bg-[#F4F3F0] hover:text-[#1C1B19] text-sm transition-colors ${
+          title="Ask the Companion on WhatsApp"
+          className={`mb-1 w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-[#E7F8EE] text-[#0E7A3A] font-medium hover:bg-[#D2F2DF] hover:text-[#0B5E2D] text-sm transition-colors ${
             isCollapsed ? "justify-center" : ""
           }`}
         >
-          <MessageCircle className="h-4 w-4 flex-shrink-0" />
+          <MessageCircle className="h-4 w-4 flex-shrink-0 text-[#1EBE5A]" />
           {!isCollapsed && <span>WhatsApp</span>}
         </button>
         <button

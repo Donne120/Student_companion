@@ -56,14 +56,14 @@ export function WhatsAppBanner() {
 
   return (
     <div className="px-4 md:px-8 pt-3">
-      <div className="max-w-[44rem] mx-auto flex items-center gap-3 rounded-xl border border-[#E8DDB0] bg-[#FBF7E9] px-3 py-2.5">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#1E9E4B]">
+      <div className="max-w-[44rem] mx-auto flex items-center gap-3 rounded-xl border border-[#B9E8CB] bg-[#E7F8EE] px-3 py-2.5">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white">
           <MessageCircle className="h-4 w-4" />
         </span>
-        <p className="min-w-0 flex-1 text-[13px] leading-snug text-[#4A4843]">Ask me on WhatsApp too.</p>
+        <p className="min-w-0 flex-1 text-[13px] font-medium leading-snug text-[#0B5E2D]">Ask me on WhatsApp too.</p>
         <Link
           to="/whatsapp"
-          className="shrink-0 rounded-lg bg-[#1A1A1A] px-3 py-1.5 text-[13px] font-medium text-white hover:bg-black"
+          className="shrink-0 rounded-lg bg-[#25D366] px-3 py-1.5 text-[13px] font-semibold text-[#0B3D1E] hover:bg-[#1EBE5A]"
         >
           Connect WhatsApp
         </Link>
@@ -71,7 +71,7 @@ export function WhatsAppBanner() {
           type="button"
           onClick={dismiss}
           aria-label="Close"
-          className="-mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#8C887F] hover:bg-white hover:text-[#1C1B19]"
+          className="-mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#0E7A3A]/70 hover:bg-white hover:text-[#0B5E2D]"
         >
           <X className="h-4 w-4" />
         </button>
