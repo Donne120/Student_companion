@@ -39,25 +39,35 @@ export const SUPPORT_TOPICS = [
   "Something else",
 ];
 
-let cached: Promise<SupportContact> | null = null;
+const cached = new Map<string, Promise<SupportContact>>();
 
-/** The team for this student, once per page load. */
-export function getSupportContact(): Promise<SupportContact> {
-  if (!cached) {
-    cached = (async () => {
+/** The team for this student's question (the team that handles its
+ * department), or the general team when there is no question; once per
+ * question per page load. */
+export function getSupportContact(question?: string): Promise<SupportContact> {
+  const key = question?.trim() ?? "";
+  let entry = cached.get(key);
+  if (!entry) {
+    const url = key
+      ? `${API_URL}/api/support/contact?q=${encodeURIComponent(key.slice(0, 2000))}`
+      : `${API_URL}/api/support/contact`;
+    entry = (async () => {
       try {
-        const res = await fetch(`${API_URL}/api/support/contact`, { headers: await authHeader() });
+        const res = await fetch(url, { headers: await authHeader() });
         if (!res.ok) return { enabled: false };
         return (await res.json()) as SupportContact;
       } catch {
         return { enabled: false };
       }
     })();
-    cached.then((c) => {
-      if (!c.enabled) cached = null; // try again later (e.g. after signing in)
+    const current = entry;
+    cached.set(key, current);
+    current.then((c) => {
+      // Try again later (e.g. after signing in).
+      if (!c.enabled && cached.get(key) === current) cached.delete(key);
     });
   }
-  return cached;
+  return entry;
 }
 
 export async function sendSupportRequest(body: {
