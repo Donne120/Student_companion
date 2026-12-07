@@ -22,11 +22,16 @@ import { useMyRole } from "@/hooks/useMyRole";
 import { ViewAsBar } from "./ViewAsBar";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 
+// Each service in its own colour (tinted pill, coloured icon and name), like WhatsApp in green.
 const SERVICES = [
-  { label: "Careers", hint: "opportunities & courses", url: "https://career.studentcompanionai.rw", Icon: Briefcase },
-  { label: "Resume builder", hint: "write your CV", url: "https://career.studentcompanionai.rw/resume", Icon: FileText },
-  { label: "KigaliHouz", hint: "housing", url: "https://www.kigalihouz.com", Icon: Home },
-  { label: "Itike", hint: "travel", url: "https://play.google.com/store/apps/details?id=rw.itike.app", Icon: Bus },
+  { label: "Careers", hint: "opportunities & courses", url: "https://career.studentcompanionai.rw", Icon: Briefcase,
+    tone: "bg-[#E8F0FE] text-[#1E4FC2] hover:bg-[#D6E4FD]", icon: "text-[#2563EB]", sub: "text-[#1E4FC2]/70" },
+  { label: "Resume builder", hint: "write your CV", url: "https://career.studentcompanionai.rw/resume", Icon: FileText,
+    tone: "bg-[#F1EBFE] text-[#5B21B6] hover:bg-[#E4D9FD]", icon: "text-[#7C3AED]", sub: "text-[#5B21B6]/70" },
+  { label: "KigaliHouz", hint: "housing", url: "https://www.kigalihouz.com", Icon: Home,
+    tone: "bg-[#FFF0E5] text-[#B4410B] hover:bg-[#FFE2CC]", icon: "text-[#F97316]", sub: "text-[#B4410B]/70" },
+  { label: "Itike", hint: "travel", url: "https://play.google.com/store/apps/details?id=rw.itike.app", Icon: Bus,
+    tone: "bg-[#E3F6FA] text-[#0E6E85] hover:bg-[#CCEEF5]", icon: "text-[#0891B2]", sub: "text-[#0E6E85]/70" },
 ];
 
 interface ConversationSidebarProps {
@@ -182,23 +187,23 @@ export const ConversationSidebar = ({
       {/* Services from the Student Companion team */}
       <div className="px-2 pb-2">
         {!isCollapsed && (
-          <div className="px-3 pt-2 pb-1.5 text-xs text-[#8C887F]">{parent ? "Useful services" : role === "student" ? "Student services" : "Services"}</div>
+          <div className="px-3 pt-2 pb-1.5 text-xs font-semibold text-[#1C1B19]">{parent ? "Useful services" : role === "student" ? "Student services" : "Services"}</div>
         )}
-        {services.map(({ label, hint, url, Icon }) => (
+        {services.map(({ label, hint, url, Icon, tone, icon, sub }) => (
           <a
             key={url}
             href={url}
             target="_blank"
             rel="noopener noreferrer"
             title={`${label}: ${hint}`}
-            className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-md text-[13px] text-[#4A4843] hover:bg-[#F1F0EC] hover:text-[#1C1B19] transition-colors ${
+            className={`mb-1 w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ${tone} ${
               isCollapsed ? "justify-center" : ""
             }`}
           >
-            <Icon className="h-4 w-4 flex-shrink-0 text-[#8C887F]" />
+            <Icon className={`h-4 w-4 flex-shrink-0 ${icon}`} />
             {!isCollapsed && (
               <span className="truncate">
-                {label} <span className="text-[#9C978C]">· {hint}</span>
+                {label} <span className={`font-normal ${sub}`}>· {hint}</span>
               </span>
             )}
           </a>
