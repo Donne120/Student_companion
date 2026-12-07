@@ -177,7 +177,7 @@ export function WhatsAppConnect({ returnTo = "/whatsapp" }: { returnTo?: string 
           type="button"
           onClick={signInAgainNow}
           disabled={leaving}
-          className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1A1A1A] px-5 text-sm font-medium text-white hover:bg-black disabled:opacity-60 sm:w-auto"
+          className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 text-sm font-semibold text-[#0B3D1E] hover:bg-[#1EBE5A] disabled:opacity-60 sm:w-auto"
         >
           {leaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
           Sign in again
