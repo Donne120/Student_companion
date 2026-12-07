@@ -11,6 +11,7 @@ import { Menu, Plus } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
 import { BrandBand } from "./mobile/BrandBand";
 import { ViewAsBar } from "./chat/ViewAsBar";
+import { WhatsAppBanner } from "./chat/WhatsAppBanner";
 import { useParent } from "@/hooks/useParent";
 import { RoleQuestion } from "./chat/RoleQuestion";
 
@@ -125,6 +126,9 @@ export const ChatContainer = () => {
 
         {/* "Student, alumni or staff?" once, when the university email doesn't say */}
         {parent ? null : <RoleQuestion />}
+
+        {/* "Connect WhatsApp", until a phone is connected */}
+        <WhatsAppBanner />
 
         {/* Messages */}
         {/* Room under the newest answer for the input, the phone menu and its

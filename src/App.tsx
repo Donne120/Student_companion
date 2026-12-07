@@ -28,6 +28,7 @@ const Opportunities    = lazy(() => import("./pages/Opportunities"));
 const LandingPage      = lazy(() => import("./pages/LandingPage"));
 const Pathfinder       = lazy(() => import("./pages/Pathfinder"));
 const Parents          = lazy(() => import("./pages/Parents"));
+const WhatsApp         = lazy(() => import("./pages/WhatsApp"));
 const Embed            = lazy(() => import("./pages/Embed"));
 const LegalPage        = lazy(() => import("./pages/LegalPage"));
 const AnalyticsDashboard  = lazy(() => import("./pages/admin/AnalyticsDashboard"));
@@ -50,6 +51,7 @@ const TITLE_MAP: Record<string, string> = {
   "/profile":            "Profile — Student Companion AI",
   "/settings":           "Settings — Student Companion AI",
   "/office-hours":       "Office Hours — Student Companion AI",
+  "/whatsapp":           "WhatsApp — Student Companion AI",
   "/admin/analytics":    "Analytics — SCA Admin",
   "/admin/api-docs":     "API Docs — SCA Admin",
   "/admin/feedback":     "Feedback — SCA Admin",
@@ -72,7 +74,7 @@ const PageSpinner = () => (
 );
 
 // ── Per-route chrome (tab bar, floating chatbot, page title) ──────────────────
-const APP_ROUTES = ["/chat", "/opportunities", "/profile", "/settings", "/office-hours"];
+const APP_ROUTES = ["/chat", "/opportunities", "/profile", "/settings", "/office-hours", "/whatsapp"];
 
 const Chrome = () => {
   const { pathname } = useLocation();
@@ -128,6 +130,7 @@ function App() {
               <Route path="/profile"       element={<ProtectedRoute><Profile /></ProtectedRoute>} />
               <Route path="/settings"      element={<ProtectedRoute><Settings /></ProtectedRoute>} />
               <Route path="/office-hours"  element={<ProtectedRoute><OfficeHours /></ProtectedRoute>} />
+              <Route path="/whatsapp"      element={<ProtectedRoute><WhatsApp /></ProtectedRoute>} />
               <Route path="/documents" element={<Navigate to="/chat" replace />} />
 
               {/* Admin */}
