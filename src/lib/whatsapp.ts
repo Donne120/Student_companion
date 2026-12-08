@@ -39,7 +39,12 @@ export class WhatsAppError extends Error {
 }
 
 async function call<T>(path: string, method = "GET"): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, { method, headers: await authHeader() });
+  // A phone always connects to the person's own account. So a platform
+  // admin who is viewing the chat as a university still connects as
+  // themselves: send only the sign-in, never X-View-As-Org (the backend
+  // refuses to link a phone while viewing as a university).
+  const { Authorization } = await authHeader();
+  const res = await fetch(`${API_URL}${path}`, { method, headers: { Authorization } });
   const data = (await res.json().catch(() => ({}))) as { detail?: unknown };
   if (res.ok) return data as T;
   const detail = data.detail as { code?: string; message?: string } | string | undefined;
