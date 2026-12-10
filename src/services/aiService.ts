@@ -148,6 +148,14 @@ const streamResponseFromBackend = async (
     // A file the backend can't read: retrying without streaming won't help.
     throw Object.assign(new Error(await errorDetail(res, "That file could not be read.")), { final: true });
   }
+  if (res.status === 422) {
+    // The request itself was refused (usually a message over the length
+    // limit): the non-streaming route would refuse it too.
+    throw Object.assign(
+      new Error("That message is too long to send. Shorten it, or save it as a file and attach it."),
+      { final: true }
+    );
+  }
   const limit = await usageLimitError(res);
   if (limit) throw limit;
   if (!res.ok || !res.body) {

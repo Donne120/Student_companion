@@ -1,4 +1,4 @@
-import { ACCEPTED_FILES } from "@/lib/attachments";
+import { ACCEPTED_FILES, MAX_MESSAGE_CHARS, namePastedFile } from "@/lib/attachments";
 import { Button } from "@/components/ui/button";
 import { UsageNote } from "./chat/UsageNote";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,6 +18,7 @@ import {
   useRef,
   useEffect,
   ChangeEvent,
+  ClipboardEvent,
 } from "react";
 import { toast } from "sonner";
 
@@ -163,6 +164,16 @@ export const ChatInput = ({ onSend, disabled, embedded = false }: ChatInputProps
   };
 
   const handleSend = () => {
+    if (message.trim().length > MAX_MESSAGE_CHARS) {
+      // The backend refuses longer messages; say so here instead of sending
+      // and showing "couldn't generate a response".
+      toast.error(
+        `That message is ${message.trim().length.toLocaleString()} characters; the limit is ${MAX_MESSAGE_CHARS.toLocaleString()}. ` +
+          "Shorten it, or save it as a file and attach it.",
+        { duration: 6000 }
+      );
+      return;
+    }
     if ((message.trim() || attachments.length > 0) && !disabled) {
       onSend(message.trim(), attachments, voiceTurnRef.current);
       voiceTurnRef.current = false;
@@ -181,16 +192,37 @@ export const ChatInput = ({ onSend, disabled, embedded = false }: ChatInputProps
     }
   };
 
+  /** Attach files from the file picker or the clipboard. */
+  const addFiles = (files: File[]): boolean => {
+    const totalSize = [...attachments, ...files].reduce((acc, f) => acc + f.size, 0);
+    if (totalSize > 25 * 1024 * 1024) {
+      toast.error("Total file size exceeds 25 MB");
+      return false;
+    }
+    setAttachments((prev) => [...prev, ...files]);
+    return true;
+  };
+
+  /** A screenshot or copied picture pasted into the box is attached, like
+   *  one chosen with the paperclip. When the clipboard also holds text (a
+   *  copy from Word or a web page often carries both), the text is pasted
+   *  as usual and nothing is attached. */
+  const handlePaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
+    if (isListening) return;
+    const images = Array.from(e.clipboardData?.files ?? []).filter((f) => f.type.startsWith("image/"));
+    if (images.length === 0 || e.clipboardData.getData("text/plain").trim()) return;
+    e.preventDefault();
+    if (addFiles(images.map((f, i) => namePastedFile(f, i)))) {
+      toast.info(images.length > 1 ? "Pictures attached" : "Picture attached", { duration: 2000 });
+    }
+  };
+
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
     const files = Array.from(e.target.files);
-    const totalSize = files.reduce((acc, f) => acc + f.size, 0);
-    if (totalSize > 25 * 1024 * 1024) {
-      toast.error("Total file size exceeds 25 MB");
-      return;
-    }
-    setAttachments((prev) => [...prev, ...files]);
+    const added = addFiles(files);
     if (fileInputRef.current) fileInputRef.current.value = "";
+    if (!added) return;
 
     // Show a friendly hint the first time a doc is attached
     if (files.some((f) => f.type !== "image/png" && f.type !== "image/jpeg")) {
@@ -324,6 +356,7 @@ export const ChatInput = ({ onSend, disabled, embedded = false }: ChatInputProps
                 if (!isListening) setMessage(e.target.value);
               }}
               onKeyDown={handleKeyDown}
+              onPaste={handlePaste}
               placeholder={
                 isListening
                   ? "Listening…"

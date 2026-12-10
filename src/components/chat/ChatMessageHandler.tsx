@@ -113,7 +113,7 @@ const fetchRelatedTopics = async (
         // The backend answers from the caller's own university's knowledge
         // base, so it needs to know who is asking.
         headers: { "Content-Type": "application/json", ...(await authHeader()) },
-        body: JSON.stringify({ question, response }),
+        body: JSON.stringify({ question: question.slice(0, 4000), response: response.slice(0, 20000) }),
       },
       5000
     );

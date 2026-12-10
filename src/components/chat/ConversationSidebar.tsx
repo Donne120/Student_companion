@@ -8,13 +8,15 @@ import {
   Home,
   MessageCircle,
   MessageSquarePlus,
+  Pencil,
   Settings,
   User,
   X,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
+import { MAX_TITLE_CHARS } from "@/hooks/useConversations";
 import { useBranding } from "@/hooks/useBranding";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useParent } from "@/hooks/useParent";
@@ -40,6 +42,7 @@ interface ConversationSidebarProps {
   onNewChat: () => void;
   onSelectConversation: (id: string) => void;
   onDeleteConversation: (id: string) => void;
+  onRenameConversation: (id: string, name: string) => void;
 }
 
 export const ConversationSidebar = ({
@@ -48,6 +51,7 @@ export const ConversationSidebar = ({
   onNewChat,
   onSelectConversation,
   onDeleteConversation,
+  onRenameConversation,
 }: ConversationSidebarProps) => {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
@@ -60,11 +64,33 @@ export const ConversationSidebar = ({
   const services = parent ? SERVICES.filter((s) => s.label !== "Careers" && s.label !== "Resume builder") : SERVICES;
   const darkBand = !!branding?.logo_url && branding.logo_background === "dark" && !isCollapsed;
 
-  const getConversationTitle = (conversation: Conversation) => {
+  // The chat being renamed, and the name typed so far.
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [draftTitle, setDraftTitle] = useState("");
+  const renameInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (renamingId) renameInputRef.current?.select();
+  }, [renamingId]);
+
+  const startRename = (conv: Conversation, event?: React.MouseEvent) => {
+    event?.stopPropagation();
+    setDraftTitle(conv.customTitle || getConversationTitle(conv, false));
+    setRenamingId(conv.id);
+  };
+
+  const finishRename = (save: boolean) => {
+    if (save && renamingId) onRenameConversation(renamingId, draftTitle);
+    setRenamingId(null);
+  };
+
+  const getConversationTitle = (conversation: Conversation, short = true) => {
+    if (conversation.customTitle) return conversation.customTitle;
     if (conversation.messages.length <= 1) return "New chat";
     const firstUserMessage = conversation.messages.find((m) => !m.isAi);
     if (!firstUserMessage) return "New chat";
     const t = firstUserMessage.text.trim();
+    if (!short) return t.slice(0, MAX_TITLE_CHARS);
     return t.length > 32 ? t.slice(0, 32) + "…" : t;
   };
 
@@ -159,24 +185,53 @@ export const ConversationSidebar = ({
             const isActive = conv.id === currentConversationId;
             return (
               <div key={conv.id} className="group relative">
+                {renamingId === conv.id && !isCollapsed ? (
+                  <input
+                    ref={renameInputRef}
+                    value={draftTitle}
+                    maxLength={MAX_TITLE_CHARS}
+                    onChange={(e) => setDraftTitle(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") finishRename(true);
+                      if (e.key === "Escape") finishRename(false);
+                    }}
+                    onBlur={() => finishRename(true)}
+                    aria-label="Chat name"
+                    className="w-full px-3 py-1.5 rounded-md text-[13px] bg-white border border-[#D6D3CC] text-[#1C1B19] outline-none focus:border-[#1C1B19]/40"
+                  />
+                ) : (
                 <button
                   onClick={() => onSelectConversation(conv.id)}
+                  onDoubleClick={(e) => !isCollapsed && startRename(conv, e)}
+                  title={isCollapsed ? undefined : "Double-click to rename"}
                   className={`w-full px-3 py-1.5 rounded-md text-left text-[13px] truncate transition-colors ${
                     isActive
                       ? "bg-[#EDEBE6] text-[#1C1B19] font-medium"
                       : "text-[#4A4843] hover:bg-[#F1F0EC] hover:text-[#1C1B19]"
-                  } ${isCollapsed ? "text-center" : ""}`}
+                  } ${isCollapsed ? "text-center" : "pr-14"}`}
                 >
                   {isCollapsed ? "•" : getConversationTitle(conv)}
                 </button>
-                {!isCollapsed && (
-                  <button
-                    onClick={(e) => handleDeleteConversation(conv.id, e)}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-[#E5E3DE] text-[#1C1B19]/60 hover:text-[#1C1B19] transition-opacity"
-                    aria-label="Delete conversation"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
+                )}
+                {!isCollapsed && renamingId !== conv.id && (
+                  <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                    <button
+                      onClick={(e) => startRename(conv, e)}
+                      className="p-1 rounded hover:bg-[#E5E3DE] text-[#1C1B19]/60 hover:text-[#1C1B19]"
+                      aria-label="Rename conversation"
+                      title="Rename"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      onClick={(e) => handleDeleteConversation(conv.id, e)}
+                      className="p-1 rounded hover:bg-[#E5E3DE] text-[#1C1B19]/60 hover:text-[#1C1B19]"
+                      aria-label="Delete conversation"
+                      title="Delete"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 )}
               </div>
             );
