@@ -145,7 +145,7 @@ export const ChatContainer = () => {
         </div>
 
         {/* Input pinned to bottom */}
-        <ChatInput onSend={handleSendMessage} disabled={isLoading} />
+        <ChatInput onSend={handleSendMessage} disabled={isLoading} conversationId={currentConversationId} />
       </main>
 
       {/* Right rail: Opportunities — desktop only, students only */}

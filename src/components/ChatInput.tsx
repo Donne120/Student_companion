@@ -1,4 +1,6 @@
 import { ACCEPTED_FILES, MAX_MESSAGE_CHARS, namePastedFile } from "@/lib/attachments";
+import { draftKeyFor, loadDraftFiles, loadDraftText, saveDraftFiles, saveDraftText } from "@/lib/draft";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { UsageNote } from "./chat/UsageNote";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,6 +30,9 @@ interface ChatInputProps {
   disabled?: boolean;
   /** Inside the mini chat (/embed): no tab bar or side panels to make room for. */
   embedded?: boolean;
+  /** The open chat. What is typed or attached but not sent is kept for this
+   *  chat across a refresh, until it is sent or deleted. */
+  conversationId?: string;
 }
 
 /** Returns a suitable icon for a file based on its MIME type. */
@@ -45,9 +50,15 @@ const formatBytes = (bytes: number): string => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
-export const ChatInput = ({ onSend, disabled, embedded = false }: ChatInputProps) => {
+export const ChatInput = ({ onSend, disabled, embedded = false, conversationId }: ChatInputProps) => {
   const [message, setMessage] = useState("");
   const [attachments, setAttachments] = useState<File[]>([]);
+  const { currentUser } = useAuth();
+  const draftKey = conversationId ? draftKeyFor(currentUser?.uid ?? "", conversationId) : null;
+  // Saving waits until the chat's draft has been read back, so switching
+  // chats never writes one chat's draft into another.
+  const [textReadyFor, setTextReadyFor] = useState<string | null>(null);
+  const [filesReadyFor, setFilesReadyFor] = useState<string | null>(null);
   const [isListening, setIsListening] = useState(false);
   const [interimTranscript, setInterimTranscript] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -55,6 +66,34 @@ export const ChatInput = ({ onSend, disabled, embedded = false }: ChatInputProps
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const autoSendRef = useRef(false);
   const voiceTurnRef = useRef(false);
+
+  // Bring back the unsent draft of this chat (after a refresh, or on
+  // switching back to it).
+  useEffect(() => {
+    if (!draftKey) return;
+    let cancelled = false;
+    setMessage(loadDraftText(draftKey));
+    setTextReadyFor(draftKey);
+    setAttachments([]);
+    setFilesReadyFor(null);
+    loadDraftFiles(draftKey).then((files) => {
+      if (cancelled) return;
+      // Anything attached while the files were loading is kept as well.
+      setAttachments((prev) => [...files, ...prev]);
+      setFilesReadyFor(draftKey);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [draftKey]);
+
+  useEffect(() => {
+    if (draftKey && textReadyFor === draftKey) saveDraftText(draftKey, message);
+  }, [draftKey, textReadyFor, message]);
+
+  useEffect(() => {
+    if (draftKey && filesReadyFor === draftKey) void saveDraftFiles(draftKey, attachments);
+  }, [draftKey, filesReadyFor, attachments]);
 
   // Set up speech recognition
   useEffect(() => {
