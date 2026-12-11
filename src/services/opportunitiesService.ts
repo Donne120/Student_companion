@@ -21,7 +21,7 @@ const OPPORTUNITIES_ENDPOINT = `${API_URL}/api/opportunities`;
 // opportunities.json on the site is only its fallback snapshot, which goes
 // stale, so the chat reads the same live feed first.
 const CAREER_SHEET_URL =
-  "https://script.google.com/macros/s/AKfycbw18zxmzIiicaePtqdlds9-rioJVjBRXB5c-4wISad6qo7hGRCAnYF7hf-qp1MIeDgg/exec?action=opportunities";
+  "https://script.google.com/macros/s/AKfycbwKGV_1SxfLQmQNcNJihRi1FdSiS9mDGWBYdlVnbsiqYxXbUwIUPbVhU1bqOO7e3HdmVw/exec?action=opportunities";
 const CAREER_SITE_URL = "https://career.studentcompanionai.rw/opportunities.json";
 const CACHE_KEY = "ALU_OPPORTUNITIES_CACHE";
 const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
