@@ -32,6 +32,7 @@ export const ChatContainer = () => {
     getCurrentConversation,
     createNewConversation,
     handleDeleteConversation,
+    renameConversation,
     addMessageToConversation,
     updateMessageInConversation,
   } = useConversations();
@@ -59,6 +60,7 @@ export const ChatContainer = () => {
           onNewChat={createNewConversation}
           onSelectConversation={setCurrentConversationId}
           onDeleteConversation={handleDeleteConversation}
+          onRenameConversation={renameConversation}
         />
       </div>
 
@@ -91,13 +93,14 @@ export const ChatContainer = () => {
                     setMobileSidebarOpen(false);
                   }}
                   onDeleteConversation={handleDeleteConversation}
+                  onRenameConversation={renameConversation}
                 />
               </SheetContent>
             </Sheet>
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <img src="/logo-icon.png" alt="Student Companion AI" className="w-8 h-8 object-contain flex-shrink-0" />
               <span className="text-[15px] font-semibold tracking-tight text-[#1C1B19] truncate">
-                {currentConversation?.title || "Companion"}
+                {currentConversation?.customTitle || currentConversation?.title || "Companion"}
               </span>
             </div>
             <BackendStatus quiet />
@@ -115,7 +118,7 @@ export const ChatContainer = () => {
         <div className="hidden md:block sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-[#EDEBE6]">
           <div className="h-14 px-6 flex items-center justify-between">
             <span className="text-[14px] font-medium text-[#1C1B19] truncate">
-              {currentConversation?.messages?.length ? currentConversation.title : "New conversation"}
+              {currentConversation?.customTitle || (currentConversation?.messages?.length ? currentConversation.title : "New conversation")}
             </span>
             <BackendStatus quiet />
           </div>
@@ -142,7 +145,7 @@ export const ChatContainer = () => {
         </div>
 
         {/* Input pinned to bottom */}
-        <ChatInput onSend={handleSendMessage} disabled={isLoading} />
+        <ChatInput onSend={handleSendMessage} disabled={isLoading} conversationId={currentConversationId} />
       </main>
 
       {/* Right rail: Opportunities — desktop only, students only */}

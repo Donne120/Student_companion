@@ -40,6 +40,7 @@ export function loadSavedConversations(storage: Storage, uid: string): string | 
   return legacy;
 }
 const MAX_CONVERSATIONS = 50; // Prevent localStorage from getting too full
+export const MAX_TITLE_CHARS = 80;
 
 /** Saved chats as the welcome screen expects them: without the old built-in
  *  welcome message, and with at most one empty chat. */
@@ -179,6 +180,14 @@ export const useConversations = () => {
     toast.success("Conversation deleted");
   };
 
+  /** Rename a chat. An empty name goes back to the automatic one (its first question). */
+  const renameConversation = (convId: string, name: string) => {
+    const customTitle = name.replace(/\s+/g, " ").trim().slice(0, MAX_TITLE_CHARS) || undefined;
+    setConversations(prev =>
+      prev.map(conv => (conv.id === convId ? { ...conv, customTitle } : conv))
+    );
+  };
+
   const updateConversation = (updatedConversation: Conversation) => {
     setConversations(prev => 
       prev.map(conv => conv.id === updatedConversation.id ? updatedConversation : conv)
@@ -259,6 +268,7 @@ export const useConversations = () => {
     getCurrentConversation,
     createNewConversation,
     handleDeleteConversation,
+    renameConversation,
     updateConversation,
     addMessageToConversation,
     updateMessageInConversation,

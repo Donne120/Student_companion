@@ -102,7 +102,7 @@ export default function Embed() {
         />
       </div>
 
-      <ChatInput onSend={handleSendMessage} disabled={isLoading} embedded />
+      <ChatInput onSend={handleSendMessage} disabled={isLoading} embedded conversationId={currentConversationId} />
     </div>
   );
 }

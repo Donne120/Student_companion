@@ -26,6 +26,8 @@ export interface Message {
 export interface Conversation {
   id: string;
   title: string;
+  /** A name the student gave the chat; shown instead of its first question. */
+  customTitle?: string;
   messages: Message[];
   timestamp: number;
   createdAt?: Date;

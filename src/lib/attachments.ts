@@ -4,6 +4,18 @@ import type { AttachmentPayload } from "@/services/aiService";
 export const ACCEPTED_FILES =
   "image/*,.pdf,.docx,.xlsx,.pptx,.txt,.md,.csv,.json";
 
+/** Longest message the backend accepts (app.py MAX_MESSAGE_CHARS). */
+export const MAX_MESSAGE_CHARS = 20000;
+
+/** Pasted pictures all arrive as "image.png"; give each a name the
+ *  student can tell apart in the chat, e.g. "Pasted image 14-05-09.png". */
+export const namePastedFile = (file: File, index = 0, now = new Date()): File => {
+  const ext = (file.type.split("/")[1] || "png").replace("jpeg", "jpg").split("+")[0];
+  const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map((n) => String(n).padStart(2, "0")).join("-");
+  const name = `Pasted image ${time}${index ? ` (${index + 1})` : ""}.${ext}`;
+  return new File([file], name, { type: file.type, lastModified: now.getTime() });
+};
+
 const CLAUDE_IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
 const MAX_IMAGE_BYTES = 4.5 * 1024 * 1024;
 const MAX_IMAGE_SIDE = 2000;
